@@ -1,0 +1,59 @@
+services:
+  backend:
+    image: node:18
+    container_name: backend_fullstack
+    working_dir: /usr/src/app
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=user_fullstack
+      - MYSQL_PASSWORD=password123
+      - MYSQL_DATABASE=loja_de_carros
+      - MONGO_HOST=mongodb
+      - MONGO_PORT=27017
+      - MONGO_DB=meuBanco
+      - NODE_ENV=development
+    depends_on:
+      - mysql
+      - mongodb
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - fullstack
+  mongodb:
+    image: mongo:7
+    container_name: mongo_fullstack
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - fullstack
+
+  mysql:
+    image: mysql:8
+    container_name: mysql_fullstack
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: loja_de_carros
+      MYSQL_USER: user_fullstack
+      MYSQL_PASSWORD: password123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - fullstack
+
+volumes:
+  mongo_data:
+  mysql_data:
+
+networks:
+  fullstack:
+    driver: bridge
